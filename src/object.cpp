@@ -164,7 +164,8 @@ void Object::InitPhysicsBody()
     }
 }
 
-void Object::ApplyGravity(float dt, glm::vec3 gravity)
-{
-    rigidBody.velocity += gravity * dt;
+void Object::ApplyGravity(float dt, glm::vec3 gravity) {
+	if(affectedByGravity && !anchored) { 
+    		rigidBody.velocity += gravity * dt;
+	}
 }

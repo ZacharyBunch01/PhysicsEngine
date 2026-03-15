@@ -30,6 +30,8 @@ public:
     float mass = 1.0f; // Default mass
     float restitution = 0.5f; // Default restitution (elasticity)
 
+    bool anchored = false;
+
     glm::vec3 minExtents = glm::vec3(0.1);
     glm::vec3 maxExtents = glm::vec3(1.0f);
 

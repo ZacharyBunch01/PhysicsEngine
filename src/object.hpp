@@ -33,6 +33,15 @@ public:
 
     bool affectedByGravity = true;
 
+    bool getAnchored() const {
+	return anchored;
+    }
+	
+    void setAnchored(bool value) {
+  	anchored = value;
+	rigidBody.anchored = value;
+   }
+
     void ApplyGravity(float dt, glm::vec3 gravity);
 
 private:
@@ -49,5 +58,6 @@ private:
     glm::vec3 maxExtents = glm::vec3(0.0f);
 
     float radius = 0.0f;
+    bool anchored = false;
 };
 

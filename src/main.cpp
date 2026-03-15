@@ -24,10 +24,13 @@ Scene scene;
 
 PhysicsEngine physics;
 
-Object* cube = new Object{"../res/cube.obj", PhysicsID::BOX, glm::vec3(0.0f), glm::vec3(0.1f), glm::vec3(1.0f)};
+static bool pressedOnce = false;
+static bool pressedOnce2 = false;
+
+Object* cube = new Object{"../res/cube.obj", PhysicsID::BOX, glm::vec3(0.0f), glm::vec3(0.05f), glm::vec3(0.1f)};
 Object* cube2 = new Object("../res/cube.obj", PhysicsID::BOX, glm::vec3(0.0f), glm::vec3(0.1f), glm::vec3(1.0f));
 
-Object* floorObject = new Object{"../res/cube.obj", PhysicsID::BOX, glm::vec3(0.0f), glm::vec3(0.1f), glm::vec3(1.0f)};
+Object* floorObject = new Object{"../res/cube.obj", PhysicsID::BOX, glm::vec3(0.0f), glm::vec3(0.5f), glm::vec3(0.1f)};
 
 Light* light = new Light{glm::vec3(3.0f, 10.0f, 4.0f), glm::vec3(1.0f, 10.0f, 1.0f), 1, glm::vec3(0.0f, 0.0f, 0.0f)};
 Light* light2 = new Light{glm::vec3(-5.0f, 10.0f, -5.0f), glm::vec3(0.2f, 0.75f, 0.2f), 1, glm::vec3(0.0f)};
@@ -47,11 +50,16 @@ int main()
 
     glClearColor(0.15f, 0.2f, 0.3f, 1.0f);
 
+    // cube->Position.x = 8.0f;
     cube->Position.y = 20.0f;
     cube->affectedByGravity = true;
+    cube2->Position.y = 1.0f;
+    cube->rigidBody.velocity.x = 0.0f;
+    cube->rigidBody.velocity.y = 15.0f;
     cube->rigidBody.InitRigidBody(cube->Position, cube->Velocity);
 
     cube2->Position.y = 1.0f;
+    cube2->rigidBody.velocity.y = 15.0f;
     cube2->affectedByGravity = false;
     //cube2->Velocity.y = 55.0f;
     cube2->rigidBody.InitRigidBody(cube2->Position, cube2->Velocity);
@@ -62,10 +70,10 @@ int main()
     floorObject->Scale.z *= 10.0f;
     floorObject->rigidBody.InitRigidBody(floorObject->Position, floorObject->Velocity);
     floorObject->affectedByGravity = false;
-    floorObject->rigidBody.radius = 1.0f;
+    floorObject->rigidBody.radius = 0.5f;
+    floorObject->setAnchored(true);
 
-    scene.AddObject(std::unique_ptr<Object>(cube));
-    scene.AddObject(std::unique_ptr<Object>(cube2));
+    // scene.AddObject(std::unique_ptr<Object>(cube2));
     scene.AddObject(std::unique_ptr<Object>(floorObject));
     scene.AddLight(std::unique_ptr<Light>(light));
     //scene.RemoveLight(&light);
@@ -83,6 +91,16 @@ int main()
         glEnable(GL_CULL_FACE);
 
         ComputeControls();
+
+        if (glfwGetKey(window.getWindow(), GLFW_KEY_T) == GLFW_PRESS && !pressedOnce) {
+    scene.AddObject(std::unique_ptr<Object>(cube));
+	pressedOnce = true;
+	}
+
+	if (glfwGetKey(window.getWindow(), GLFW_KEY_Y) == GLFW_PRESS && !pressedOnce2) {
+	scene.AddObject(std::unique_ptr<Object>(cube2));
+	pressedOnce2 = true;
+}
 
         scene.Update(deltaTime);
 	physics.Simulate(deltaTime, scene);

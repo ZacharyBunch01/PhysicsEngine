@@ -149,8 +149,15 @@ void Collider::Transform(const glm::vec3& translation)
 
 CollisionData BoundingBox::CollisionBoundingBox(const BoundingBox& box) const
 {
-	glm::vec3 distance1 = box.GetMinExtents() - maxExtents;
-	glm::vec3 distance2 = minExtents - box.GetMaxExtents();
+	glm::vec3 oneMax, oneMin, twoMax, twoMin;
+	
+	oneMax = this->Position + this->maxExtents;
+	oneMin = this->Position + this->minExtents;
+	twoMax = box.Position + box.GetMaxExtents();
+	twoMin = box.Position + box.GetMinExtents();
+
+	glm::vec3 distance1 = twoMin - oneMax;
+	glm::vec3 distance2 = oneMin - twoMax;
 	glm::vec3 distances = glm::vec3(MaxFunction(distance1, distance2));
 
 	float maxDistance = MaxFunction(distances);

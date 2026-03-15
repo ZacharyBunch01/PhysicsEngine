@@ -38,6 +38,7 @@ void RigidBody::Integrate(float delta)
 {
     // Basic integration using Euler method
     position += velocity * delta;
+    this->collider->Position = position;
 }
 
 void RigidBody::SetVelocity(const glm::vec3& vel)

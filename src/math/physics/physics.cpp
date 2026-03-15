@@ -2,14 +2,12 @@
 #include <GLM/glm/glm.hpp>
 #include <algorithm> // For std::max
 
-void PhysicsEngine::Simulate(float delta, Scene& scene)
-{
+void PhysicsEngine::Simulate(float delta, Scene& scene) {
 
     HandleCollisions(scene);
 
-    for (unsigned int i = 0; i < scene.GetNumOfObjects(); i++)
-    {
-        scene.GetObject(i)->rigidBody.Integrate(delta);
+    for (unsigned int i = 0; i < scene.GetNumOfObjects(); i++) {
+	scene.GetObject(i)->rigidBody.Integrate(delta);
     }
 }
 
@@ -17,7 +15,7 @@ void PhysicsEngine::HandleCollisions(Scene& scene)
 {
     // std::cout << "HandleCollisions is being called" << std::endl;
 
-    // Broad Phase (skipped for simplicity in this example)
+    // Broad Phase 
 
     // Narrow Phase and Resolution
     for (int i = 0; i < scene.GetNumOfObjects(); ++i) 
@@ -69,14 +67,26 @@ void PhysicsEngine::ResolveCollision(RigidBody& bodyA, RigidBody& bodyB)
 
     // Apply impulse
     glm::vec3 impulse = j * collisionNormal;
-    bodyA.velocity -= (1 / bodyA.mass) * impulse;
-    bodyB.velocity += (1 / bodyB.mass) * impulse;
+    
+    if(!bodyA.anchored) {
+    	bodyA.velocity -= (1 / bodyA.mass) * impulse;
+    }
+
+    if(!bodyB.anchored) {
+        bodyB.velocity += (1 / bodyB.mass) * impulse;
+    }
 
     // Positional correction to avoid sinking
     float percent = 0.8f; // usually 20% to 80%
     float slop = 0.01f;   // usually 0.01 to 0.1
     glm::vec3 correction = std::max((bodyA.radius + bodyB.radius - glm::length(bodyB.position - bodyA.position)) - slop, 0.0f)
         / (1 / bodyA.mass + 1 / bodyB.mass) * percent * collisionNormal;
-    bodyA.position -= (1 / bodyA.mass) * correction;
-    bodyB.position += (1 / bodyB.mass) * correction;
+
+	if(!bodyA.anchored) {
+   	 	 bodyA.position -= (1 / bodyA.mass) * correction;
+	}
+	
+	if(!bodyB.anchored) {
+   	 	 bodyB.position -= (1 / bodyB.mass) * correction;
+	}
 }
